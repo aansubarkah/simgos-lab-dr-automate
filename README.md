@@ -2,6 +2,20 @@
 
 Ekstensi Chrome (Manifest V3) untuk **SIMGOS RS / SIMpel** yang memberi **label berwarna** pada daftar **Kunjungan Pasien** sesuai status hasil laboratorium kunjungan tersebut, menyediakan filter **Hasil Lab Lengkap**, serta **auto-isi CATATAN** hasil lab saat klik **Lihat** pada pasien berlabel hijau.
 
+## Cara Memasang di Chrome (dari ZIP Release)
+
+1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.1`).
+2. Di bagian **Assets**, unduh file **`simgos-lab-label-vX.Y.Z.zip`**.
+3. Ekstrak ZIP ke folder permanen (mis. `D:\simgos-lab-label`). Pastikan file `manifest.json` ada langsung di dalam folder tersebut.
+4. Buka `chrome://extensions` di Chrome.
+5. Aktifkan **Mode pengembang / Developer mode** (saklar di kanan atas).
+6. Klik **Muat yang belum dikemas / Load unpacked**, lalu pilih folder hasil ekstrak.
+7. Buka/refresh halaman SIMRS di alamat `http://<IP-SIMRS>/apps/SIMpel/` (ganti `<IP-SIMRS>` dengan alamat server SIMRS Anda), lalu login.
+8. Klik **ikon ekstensi SIMGOS Lab Label** di toolbar Chrome -> buka **Dashboard** -> cari & tambahkan dokter, pilih 1 dokter aktif, klik **Simpan Dokter**; atur aturan parameter di tabel bila perlu.
+9. Klik menu **Kunjungan Pasien** - label akan muncul otomatis.
+
+> **Update versi:** unduh ZIP rilis terbaru, ganti isi folder ekstensi dengan hasil ekstraknya, lalu buka `chrome://extensions` -> klik **Reload (⟳)** pada kartu **SIMGOS Lab Label** -> refresh tab SIMRS. Ekstensi yang dipasang via *Load unpacked* tidak punya update otomatis dari Chrome.
+
 ## Tampilan Label
 
 | Label | Warna | Arti |
@@ -60,8 +74,10 @@ Pada form **Catatan / Saran** (`layanan.laboratorium.hasil.Form`) tepat di atas 
 5. Di jendela itu klik **Tanda Tangan**.
 6. Pada pop-up **Tanda Tangan Dokumen** klik **Ya**; tunggu tombol Tanda Tangan hilang **dan** verifikasi ke server bahwa laporan bertanda tangan baru sudah tercatat (`GET /webservice/plugins/request-report?...REF_ID=<nomor>`, record baru dengan `TTD_TANGGAL` terisi), lalu beri jeda ±2,5 detik agar dokumen bertanda tangan selesai dirender sebelum ditutup (mencegah preview ditutup terlalu cepat sehingga tanda tangan tidak tersimpan).
 7. Klik **Tutup** pada jendela Preview Dokumen.
-8. Klik **Final** / **Final Kunjungan** (kanan atas).
-9. Pada pop-up **Final Kunjungan** klik **Ya**, tunggu sampai kunjungan terfinalkan (`Kunjungan telah difinalkan` / tombol Batalkan Final muncul); lalu reload diselesaikan.
+8. Klik tombol **Final** di panel **Hasil Laboratorium** (warna teal dengan ikon centang, sebelah tombol biru/expand di kanan atas panel) -> muncul pop-up **Final Hasil Laboratorium**.
+9. Klik **Ya** pada pop-up **Final Hasil Laboratorium**; tunggu sampai muncul toast `Hasil Laboratorium telah difinalkan` / tombol Final panel hilang (`FINAL_HASIL = 1`).
+10. Klik tombol **Final Kunjungan** di kanan atas jendela detail (sebelah tombol merah) -> muncul pop-up **Final Kunjungan**.
+11. Klik **Ya** pada pop-up **Final Kunjungan**; tunggu sampai muncul toast `Kunjungan telah difinalkan` / tombol Batalkan Final muncul (`STATUS = 2`), lalu reload diselesaikan.
 
 Selama proses berjalan, tombol berubah menjadi **MEMPROSES...**, muncul **overlay animasi braille di tengah layar** (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`) yang menampilkan nama prosedur yang sedang dijalankan tanpa angka langkah (mis. `Memproses SUBMIT...` + `Preview Format II`), dan tombol tidak bisa diklik ulang. Jika ada langkah gagal, overlay hilang dan muncul toast `SUBMIT gagal: <Langkah X: ...> - <alasan>` (mis. `Langkah 4: Preview Format II - Waktu tunggu habis`) dan detail error di Console; tombol kembali aktif. Setiap langkah juga dicatat di Console dengan prefix `[SIMGOS Lab Label] SUBMIT: ...` untuk memudahkan diagnosa.
 
@@ -88,7 +104,7 @@ Dashboard berisi dua bagian:
 
 ### 1. Dokter (bisa >1 dokter + 1 aktif)
 - Menekan **Cari Dokter** (atau membuka halaman) memanggil API dokter SIMRS. Pencarian memakai kata kunci (mis. `sura`) dan bisa diulang untuk dokter lain.
-- Data diambil dari sesi SIMRS yang sudah login: dashboard mencoba fetch langsung (host permission `http://192.168.2.253/*`), lalu fallback lewat content script di tab SIMRS yang terbuka bila perlu.
+- Data diambil dari sesi SIMRS yang sudah login: dashboard mencoba fetch langsung (host permission `http://<IP-SIMRS>/*`), lalu fallback lewat content script di tab SIMRS yang terbuka bila perlu.
 - Klik dokter pada hasil pencarian untuk **menambahkan** ke **Daftar Dokter Tersimpan** (bisa banyak dokter). Radio button pada daftar tersimpan menentukan **1 dokter aktif**; tombol **Hapus** membuang dokter dari daftar.
 - **Simpan Dokter** menyimpan daftar dokter (`simgosLabLabel.doctors`), dokter aktif (`simgosLabLabel.selectedDoctor`), dan CSV dokter (`simgosLabLabel.doctorsCsv`) ke `chrome.storage.local`; tab SIMRS yang terbuka langsung memakai konfigurasi ini tanpa reload.
 - Dropdown dokter di sidebar SIMRS juga bisa mengganti dokter aktif; pilihan itu memperbarui `selectedDoctor` dan baris komentar `Dokter aktif` pada `doctorsCsv`.
@@ -125,7 +141,7 @@ File default di repo (`rules/lab-notes.csv`) berisi contoh aktif GDS/GDP dan tem
 
 ## Distribusi & Template CSV
 
-- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.0 && git push origin v1.8.0`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
+- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.1 && git push origin v1.8.1`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
 - **Tanpa Releases:** di GitHub klik **Code → Download ZIP** (isi repo sumber), ekstrak foldernya, lalu **Load unpacked** ke folder hasil ekstrak (pastikan `manifest.json` ada di root folder).
 - **Distribusi internal rumah sakit:** bagikan file ZIP dari Releases lewat drive/SharePoint/WhatsApp; penerima ekstrak lalu **Load unpacked**. Untuk update, ganti isi folder dengan ZIP versi baru lalu klik **Reload (⟳)** di `chrome://extensions`.
 - **Chrome Web Store:** untuk distribusi luas dengan update otomatis, unggah ZIP yang sama ke Chrome Web Store Developer Dashboard (bisa diatur *unlisted* bila hanya untuk internal).
@@ -133,19 +149,6 @@ File default di repo (`rules/lab-notes.csv`) berisi contoh aktif GDS/GDP dan tem
 - **Dokter (CSV lokal):** tidak ada nama dokter di repo/ZIP. Daftar dokter diambil dari API SIMRS melalui Dashboard dan disimpan lokal di browser pengguna sebagai `simgosLabLabel.doctors` + CSV `simgosLabLabel.doctorsCsv`; dokter aktif disimpan di `simgosLabLabel.selectedDoctor`.
 
 > Catatan: ekstensi yang dipasang via *Load unpacked* tidak punya update otomatis dari Chrome. Setelah mengganti file, pengguna perlu klik **Reload** di `chrome://extensions` lalu refresh tab SIMRS.
-
-## Cara Memasang di Chrome
-
-1. Buka `chrome://extensions` di Chrome.
-2. Aktifkan **Mode pengembang / Developer mode** (saklar di kanan atas).
-3. Klik **Muat yang belum dikemas / Load unpacked**.
-4. Pilih folder hasil ekstrak ZIP (atau folder pengembangan):
-   `E:\sismgos\extensions\simgos-lab-label`
-5. Buka/refresh halaman SIMRS: `http://192.168.2.253/apps/SIMpel/#welcome`, lalu login.
-6. Klik ikon ekstensi **SIMGOS Lab Label** → Dashboard → pilih dokter & simpan; atur aturan parameter bila perlu.
-7. Klik menu **Kunjungan Pasien** - label akan muncul otomatis.
-
-> **Jika ekstensi sudah terpasang dan file di folder ini diperbarui:** buka `chrome://extensions`, klik ikon **Reload (⟳)** pada kartu **SIMGOS Lab Label**, lalu **refresh** tab SIMRS. Tanpa reload ekstensi, Chrome masih menjalankan kode lama.
 
 ## Cara Kerja
 
@@ -173,7 +176,7 @@ Ekstensi memakai `content_scripts` dengan `"world": "MAIN"` agar bisa membaca ko
 5. **Filter dropdown status**: ekstensi menyisipkan opsi `Hasil Lab Lengkap` (ID internal `999991`) ke store combo status (`reference=statusaktifitas`). `controller.doFilterStatus` di-patch agar saat opsi ini dipilih, server tetap diminta daftar `STATUS = 1` (pasien di ruangan), lalu baris non-hijau disembunyikan dengan class CSS `simgos-lab-row--filtered`. Memilih status lain otomatis menonaktifkan filter.
 6. **Konfigurasi lokal & auto-isi CATATAN**: `src/rules-loader.js` (ISOLATED world) membaca `chrome.storage.local` (`simgosLabLabel.labNotesCsv` dengan fallback `rules/lab-notes.csv`, `simgosLabLabel.doctors`, `simgosLabLabel.selectedDoctor`, `simgosLabLabel.doctorsCsv`) lalu mengirimkannya ke `src/content.js` (MAIN world) via `window.postMessage`; perubahan dari Dashboard / dropdown sidebar juga dikirim langsung lewat `chrome.storage.onChanged`. Klik tombol **Lihat** pada baris hijau dicatat lewat listener klik (capture) di document; ekstensi mengambil `GET /webservice/layanan/hasillab?KUNJUNGAN=<NOMOR>&page=1&start=0&limit=500`, mengevaluasi aturan CSV (urutan baris CSV), mengisi textarea `CATATAN` di jendela detail (`layanan.laboratorium.hasil.Form`) dengan setiap catatan diakhiri `\n\n` (2 newline = paragraf baru), dan mengisi combo `DOKTER` + record `DOKTER` dengan dokter aktif.
 7. **Dokter dari Dashboard**: Dashboard memanggil `GET /webservice/general/dokter?QUERY=<kata kunci>&RUANGAN=107060201&STATUS=1&start=0&limit=200&JENIS=5&PELAYANAN=1&page=1` (langsung dari extension page atau relay lewat content script di tab SIMRS); pengguna menambahkan satu/beberapa dokter ke daftar tersimpan dan memilih 1 dokter aktif. Panel `.simgos-lab-doctor-panel` berisi tombol **Dashboard** + dropdown `.simgos-lab-doctor-select` (daftar dokter tersimpan, 1 aktif) diposisikan `fixed` tepat di bawah baris menu `Kunjungan Pasien` pada sidebar. Mengganti dropdown mengirim pesan `SET_ACTIVE_DOCTOR` ke `rules-loader.js` yang memperbarui `selectedDoctor` + `doctorsCsv`. Saat Lihat baris hijau diklik, `applyDoctorToCatatanForm` mencari record dokter di store combo `DOKTER` form (berdasarkan ID/nama) lalu `setValue` + `record.set('DOKTER', id)`.
-8. **Tombol SUBMIT**: `ensureSubmitButton()` memeriksa semua form `form-hasil-lab-catatan`; bila belum ada, menyisipkan komponen Ext (`itemId: simgosLabSubmitBox`, `bind: null` agar tidak mewarisi default `bind.readOnly` milik form) di index 0 (di atas textarea CATATAN) berisi `<button type="button" class="simgos-lab-submit-btn">SUBMIT</button>`. Klik memanggil `onSubmitClick()` → `runSubmitAutomation()` (async) yang menjalankan langkah 1-9 di UI: terapkan dokter + isi `-` bila CATATAN kosong → klik Simpan catatan → klik Perbarui Data → Preview → Format II → Tanda Tangan → Ya → verifikasi laporan bertanda tangan baru di server → jeda render → Tutup preview → Final Kunjungan → Ya; menunggu tiap tahap selesai dan menampilkan toast hasil.
+8. **Tombol SUBMIT**: `ensureSubmitButton()` memeriksa semua form `form-hasil-lab-catatan`; bila belum ada, menyisipkan komponen Ext (`itemId: simgosLabSubmitBox`, `bind: null` agar tidak mewarisi default `bind.readOnly` milik form) di index 0 (di atas textarea CATATAN) berisi `<button type="button" class="simgos-lab-submit-btn">SUBMIT</button>`. Klik memanggil `onSubmitClick()` → `runSubmitAutomation()` (async) yang menjalankan langkah 1-11 di UI: terapkan dokter + isi `-` bila CATATAN kosong → klik Simpan catatan → klik Perbarui Data → Preview → Format II → Tanda Tangan → Ya → verifikasi laporan bertanda tangan baru di server → jeda render → Tutup preview → Final Hasil Laboratorium → Ya → Final Kunjungan → Ya; menunggu tiap tahap selesai dan menampilkan toast hasil.
 
 ## Konfigurasi
 
@@ -215,7 +218,7 @@ var CONFIG = {
 - **Label tidak muncul**
   - Pastikan ekstensi aktif di `chrome://extensions` dan tab SIMRS sudah di-refresh.
   - Bila baru memperbarui file ekstensi: klik **Reload (⟳)** pada kartu ekstensi di `chrome://extensions`, lalu refresh tab SIMRS.
-  - Pastikan halaman yang dibuka adalah `http://192.168.2.253/apps/SIMpel/...` dan sudah login.
+  - Pastikan halaman yang dibuka adalah `http://<IP-SIMRS>/apps/SIMpel/...` dan sudah login.
   - Buka DevTools (F12) → Console → cari pesan `[SIMGOS Lab Label] aktif`. Bila ada error merah dari ekstensi, catat pesannya.
 - **Label "Gagal cek hasil lab"**
   - Biasanya sesi login berakhir; refresh halaman lalu login ulang.
@@ -238,7 +241,7 @@ var CONFIG = {
 
 ```
 simgos-lab-label/
-├── manifest.json       # Manifest V3 (versi 1.8.0)
+├── manifest.json       # Manifest V3 (versi 1.8.1)
 ├── dashboard.html      # Halaman Dashboard (options page): pilih dokter & edit aturan
 ├── .github/workflows/
 │   └── release.yml     # Workflow build ZIP + GitHub Release saat tag v*
@@ -260,7 +263,7 @@ simgos-lab-label/
 
 ## Catatan
 
-- Ekstensi hanya berjalan di origin `http://192.168.2.253` (tidak mengirim data ke server lain).
+- Ekstensi hanya berjalan di origin `http://<IP-SIMRS>` (tidak mengirim data ke server lain).
 - Semua pengecekan memakai endpoint dan sesi login SIMGOS yang sudah ada; ekstensi tidak menyimpan maupun mengirimkan kredensial.
 - Diuji pada halaman SIMGOS RS (ExtJS 6.2.0.981) dengan Chromium: label hijau untuk hasil lengkap, label kuning `SEBAGIAN HASIL LAB ADA` untuk hasil parsial (contoh: 22 dari 27 parameter, 4 pemeriksaan lab), opsi dropdown `Hasil Lab Lengkap` hanya menampilkan baris hijau, auto-isi CATATAN (mode `nilai normal 0` mengikuti rentang data; beberapa aturan dipisah `\n\n`; klik Lihat pada baris non-hijau tidak mengisi CATATAN), Dashboard memilih dokter dari API (search + simpan ke `chrome.storage.local`) + auto-isi field `DOKTER`, editor aturan parameter tersimpan lokal, tombol hijau `SUBMIT` di atas textarea CATATAN dengan overlay animasi braille, dan **otomasi SUBMIT end-to-end**: PUT `catatanhasillab` → Perbarui Data → POST `plugins/request-report` (`PFORMAT: 2`) → Preview Dokumen → Tanda Tangan → Ya → verifikasi laporan bertanda tangan di server (`TTD_TANGGAL`) → Tutup preview → Final Kunjungan → Ya → PUT `pendaftaran/kunjungan/<nomor>` body `{"STATUS":2,"NOMOR":"<nomor>"}`.
 - **Privasi repo publik:** tidak ada nama dokter maupun data pasien di file repo. Nama dokter diambil dari API SIMRS saat runtime dan disimpan hanya di `chrome.storage.local` browser pengguna.

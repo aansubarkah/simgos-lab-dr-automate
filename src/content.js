@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.0' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.1' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
@@ -1151,13 +1151,55 @@
       });
     })
 
-    // ---- Langkah 8 & 9: Final (kanan atas) -> pop-up Ya ----
+    // ---- Langkah 8 & 9: Final Hasil Laboratorium (panel, qtip "Final") -> pop-up Ya ----
     .then(function () {
-      setSubmitStep('Langkah 8: klik Final');
+      return sleepMs(600);
+    })
+    .then(function () {
+      setSubmitStep('Langkah 8: klik Final Hasil Laboratorium');
       var win = findVisibleDetailWindow();
       if (!win) throw new Error('Jendela detail kunjungan tidak ditemukan');
-      var finalBtn = findButtonByQtip(win.getEl().dom, 'Final Kunjungan') || findButtonByQtip(win.getEl().dom, 'Final');
-      if (!finalBtn) throw new Error('Tombol Final tidak ditemukan');
+      var panelFinal = findButtonByQtip(win.getEl().dom, 'Final');
+      if (!panelFinal) {
+        if (window.console && console.info) {
+          console.info('[SIMGOS Lab Label] SUBMIT: tombol Final Hasil Laboratorium tidak ada (mungkin hasil lab sudah final), lanjut ke Final Kunjungan');
+        }
+        return null;
+      }
+      panelFinal.click();
+      return waitUntil(function () {
+        var mb = findVisibleWindowByTitle('Final Hasil Laboratorium');
+        return !!(mb && findButtonByText(mb.getEl().dom, 'Ya'));
+      }, 8000, 150);
+    })
+    .then(function () {
+      if (!findVisibleWindowByTitle('Final Hasil Laboratorium')) return null;
+      setSubmitStep('Langkah 9: konfirmasi Ya Final Hasil Laboratorium');
+      var mb = findVisibleWindowByTitle('Final Hasil Laboratorium');
+      if (!mb) throw new Error('Pop-up Final Hasil Laboratorium tidak ditemukan');
+      var ya = findButtonByText(mb.getEl().dom, 'Ya');
+      if (!ya) throw new Error('Tombol Ya pada pop-up Final Hasil Laboratorium tidak ditemukan');
+      ya.click();
+      return waitUntil(function () {
+        var toasts = document.querySelectorAll('.x-toast');
+        for (var i = 0; i < toasts.length; i++) {
+          if (isDomVisible(toasts[i]) && (toasts[i].innerText || '').indexOf('Hasil Laboratorium telah') !== -1) return true;
+        }
+        var win = findVisibleDetailWindow();
+        if (win && !findButtonByQtip(win.getEl().dom, 'Final')) return true;
+        return false;
+      }, 25000, 250).then(function () {
+        return sleepMs(600);
+      });
+    })
+
+    // ---- Langkah 10 & 11: Final Kunjungan (kanan atas, qtip "Final Kunjungan") -> pop-up Ya ----
+    .then(function () {
+      setSubmitStep('Langkah 10: klik Final Kunjungan');
+      var win = findVisibleDetailWindow();
+      if (!win) throw new Error('Jendela detail kunjungan tidak ditemukan');
+      var finalBtn = findButtonByQtip(win.getEl().dom, 'Final Kunjungan');
+      if (!finalBtn) throw new Error('Tombol Final Kunjungan tidak ditemukan');
       finalBtn.click();
       return waitUntil(function () {
         var mb = findVisibleWindowByTitle('Final Kunjungan');
@@ -1165,7 +1207,7 @@
       }, 8000, 150);
     })
     .then(function () {
-      setSubmitStep('Langkah 9: konfirmasi Ya Final');
+      setSubmitStep('Langkah 11: konfirmasi Ya Final Kunjungan');
       var mb = findVisibleWindowByTitle('Final Kunjungan');
       if (!mb) throw new Error('Pop-up Final Kunjungan tidak ditemukan');
       var ya = findButtonByText(mb.getEl().dom, 'Ya');
@@ -1187,8 +1229,8 @@
     })
     .then(function () {
       setSubmitStep('Selesai');
-      if (window.console && console.info) console.info('[SIMGOS Lab Label] SUBMIT selesai: kunjungan ' + nomor + ' difinalkan');
-      notifySubmitToast('SUBMIT selesai: kunjungan telah difinalkan');
+      if (window.console && console.info) console.info('[SIMGOS Lab Label] SUBMIT selesai: hasil laboratorium & kunjungan ' + nomor + ' difinalkan');
+      notifySubmitToast('SUBMIT selesai: hasil laboratorium & kunjungan telah difinalkan');
     });
   }
 

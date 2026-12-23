@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SIMGOS Lab Label",
   "short_name": "Lab Label",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Menandai kunjungan pasien di SIMGOS RS dengan label berwarna bila hasil laboratorium sudah tersedia, filter hasil lab lengkap, auto-isi CATATAN hasil lab, dan Dashboard untuk memilih dokter serta mengatur aturan parameter.",
   "minimum_chrome_version": "111",
   "icons": {
