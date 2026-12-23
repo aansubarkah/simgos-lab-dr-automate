@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.3' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.4' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
