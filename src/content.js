@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.4' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.5' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
@@ -39,6 +39,7 @@
     labFilterOptionId: 999991,            // ID angka unik untuk opsi tambahan di dropdown status
     labFilterOptionLabel: 'Hasil Lab Lengkap', // teks opsi filter di dropdown
     labFilterBaseStatus: 1,               // STATUS kunjungan dasar saat filter aktif (1 = pasien di ruangan)
+    labFilterAllLimit: 500,               // limit baris saat filter "Hasil Lab Lengkap" aktif (tampilkan semua halaman)
     autoFillCatatan: true,                // auto-isi textarea CATATAN saat klik Lihat pasien hijau
     autoFillCatatanLabel: 'CATATAN',      // nama textarea target auto-isi
     autoFillNoteSuffix: '\n\n',           // 2x newline di akhir tiap catatan (antar catatan = paragraf baru)
@@ -444,13 +445,42 @@
       (function (controller) {
         var origDoFilterStatus = controller.doFilterStatus;
         controller.doFilterStatus = function () {
+          var isLabCompleteFilter = false;
           try {
             if (this.filter && this.filter.status &&
                 String(this.filter.status.value) === String(CONFIG.labFilterOptionId)) {
               // Opsi filter dipilih: server tetap diminta daftar STATUS dasar
               // (pasien berada di ruangan), lalu baris non-hijau disembunyikan di klien.
+              isLabCompleteFilter = true;
               this.filter.status.checked = true;
               this.filter.status.value = CONFIG.labFilterBaseStatus;
+            }
+          } catch (e) { /* lanjutkan saja */ }
+          // Saat filter "Hasil Lab Lengkap" aktif, perbesar limit store agar
+          // semua kunjungan aktif (semua halaman) ikut dicek dan disaring.
+          try {
+            var gridInst = null;
+            var gs = (window.Ext && window.Ext.ComponentQuery) ? window.Ext.ComponentQuery.query('kunjungan-list') : [];
+            for (var gi = 0; gi < gs.length; gi++) {
+              if (gs[gi] && gs[gi].isVisible && gs[gi].isVisible(true)) { gridInst = gs[gi]; break; }
+            }
+            if (!gridInst && gs.length) gridInst = gs[0];
+            var store = gridInst && gridInst.getStore ? gridInst.getStore() : null;
+            if (!store) return origDoFilterStatus.apply(this, arguments);
+            if (store.__simgosLabOrigPageSize === undefined) {
+              var curSize = store.getPageSize ? Number(store.getPageSize()) : Number(store.pageSize || 0);
+              if (curSize > 0 && curSize !== Number(CONFIG.labFilterAllLimit)) {
+                store.__simgosLabOrigPageSize = curSize;
+              }
+            }
+            if (isLabCompleteFilter) {
+              if (Number(store.pageSize) !== Number(CONFIG.labFilterAllLimit)) {
+                store.pageSize = Number(CONFIG.labFilterAllLimit);
+              }
+            } else if (store.__simgosLabOrigPageSize) {
+              if (Number(store.pageSize) !== Number(store.__simgosLabOrigPageSize)) {
+                store.pageSize = Number(store.__simgosLabOrigPageSize);
+              }
             }
           } catch (e) { /* lanjutkan saja */ }
           return origDoFilterStatus.apply(this, arguments);

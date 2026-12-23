@@ -4,7 +4,7 @@ Ekstensi Chrome (Manifest V3) untuk **SIMGOS RS / SIMpel** yang memberi **label 
 
 ## Cara Memasang di Chrome (dari ZIP Release)
 
-1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.4`).
+1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.5`).
 2. Di bagian **Assets**, unduh file **`simgos-lab-label-vX.Y.Z.zip`**.
 3. Ekstrak ZIP ke folder permanen (mis. `D:\simgos-lab-label`). Pastikan file `manifest.json` ada langsung di dalam folder tersebut.
 4. Buka `chrome://extensions` di Chrome.
@@ -43,7 +43,8 @@ Di toolbar grid, dropdown status (bawaan: *Batal Kunjungan / Pasien Berada di ru
 - Saat opsi ini dipilih, daftar memuat kunjungan aktif (`STATUS = 1`, pasien berada di ruangan) lalu **hanya menampilkan baris berlabel hijau** (`✔ Hasil Lab Ada` / `✔ Hasil Lab Final`).
 - Baris kuning (`SEBAGIAN HASIL LAB ADA`), abu-abu (`Belum Ada Hasil Lab`), dan baris yang masih dicek disembunyikan. Baris error tetap ditampilkan agar kegagalan pengecekan terlihat.
 - Memilih opsi status lain (mis. *Selesai*) otomatis menonaktifkan filter ini dan mengembalikan perilaku normal.
-- Filter bekerja per halaman grid (25 baris per halaman); angka pager dari server tidak berubah.
+- Saat filter aktif, ekstensi menaikkan limit pengambilan data menjadi **500 baris** (`CONFIG.labFilterAllLimit`) sehingga semua kunjungan aktif dari semua halaman ikut dicek dan disaring; baris hijau dari halaman lain ikut tampil tanpa harus pindah halaman.
+- Saat memilih status lain, limit/paging dikembalikan ke ukuran normal (25 baris per halaman).
 - Opsi disisipkan otomatis oleh ekstensi; saat halaman/workspace dibuka ulang, opsi disisipkan lagi.
 
 ### Auto-isi CATATAN saat klik **Lihat** (pasien hijau)
@@ -142,7 +143,7 @@ File default di repo (`rules/lab-notes.csv`) berisi contoh aktif GDS/GDP dan tem
 
 ## Distribusi & Template CSV
 
-- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.4 && git push origin v1.8.4`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
+- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.5 && git push origin v1.8.5`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
 - **Tanpa Releases:** di GitHub klik **Code → Download ZIP** (isi repo sumber), ekstrak foldernya, lalu **Load unpacked** ke folder hasil ekstrak (pastikan `manifest.json` ada di root folder).
 - **Distribusi internal rumah sakit:** bagikan file ZIP dari Releases lewat drive/SharePoint/WhatsApp; penerima ekstrak lalu **Load unpacked**. Untuk update, ganti isi folder dengan ZIP versi baru lalu klik **Reload (⟳)** di `chrome://extensions`.
 - **Chrome Web Store:** untuk distribusi luas dengan update otomatis, unggah ZIP yang sama ke Chrome Web Store Developer Dashboard (bisa diatur *unlisted* bila hanya untuk internal).
@@ -242,7 +243,7 @@ var CONFIG = {
 
 ```
 simgos-lab-label/
-├── manifest.json       # Manifest V3 (versi 1.8.4)
+├── manifest.json       # Manifest V3 (versi 1.8.5)
 ├── dashboard.html      # Halaman Dashboard (options page): pilih dokter & edit aturan
 ├── .github/workflows/
 │   └── release.yml     # Workflow build ZIP + GitHub Release saat tag v*
