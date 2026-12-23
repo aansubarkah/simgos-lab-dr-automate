@@ -132,6 +132,13 @@ table.simgos-lab-row--filtered {
   display: none !important;
 }
 
+/* Pastikan tombol aksi (mis. Lihat) tidak terpotong saat grid memuat banyak baris/filter aktif */
+.x-grid-cell[class*="widgetcolumn"] .x-box-inner {
+  height: auto !important;
+  min-height: 22px !important;
+  overflow: visible !important;
+}
+
 /* Dropdown nama dokter di bawah menu sidebar "Kunjungan Pasien" */
 .simgos-lab-doctor-panel {
   position: fixed;

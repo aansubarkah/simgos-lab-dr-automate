@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.5' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.7' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
@@ -44,6 +44,8 @@
     autoFillCatatanLabel: 'CATATAN',      // nama textarea target auto-isi
     autoFillNoteSuffix: '\n\n',           // 2x newline di akhir tiap catatan (antar catatan = paragraf baru)
     autoFillDefaultNote: '-',             // catatan default bila tidak ada aturan parameter yang cocok (CATATAN kosong)
+    authApi: '/webservice/authentication/isAuthenticate', // akun login SIMRS (data.NAME)
+    autoSelectDoctorByAccount: true,     // otomatis pilih dokter paling mirip dengan nama akun login
     doctorStorageKey: 'simgosLabLabel.doctorId', // localStorage (legacy) ID dokter terakhir
     submitButtonLabel: 'SUBMIT',          // label tombol hijau di atas textarea CATATAN
     submitEmptyCatatan: '-'               // isi CATATAN bila kosong saat SUBMIT (CATATAN wajib diisi)
@@ -88,12 +90,15 @@
 
   // Panel dokter di bawah menu "Kunjungan Pasien"
   // Sumber: dokter terpilih dari Dashboard (chrome.storage.local -> rules-loader.js)
-  var configuredDoctors = null; // daftar dokter dari Dashboard (0/1 item)
+  var configuredDoctors = null; // daftar dokter dari Dashboard
   var doctorConfigLoaded = false;
   var doctorList = [];       // { id, name } dari Dashboard
   var doctorsLoading = false;
   var doctorsLoaded = false;
   var selectedDoctorId = null;
+  var doctorSelectionManual = false;
+  var authUserPromise = null;
+  var authAutoSelectInFlight = false;
   var scriptStartedAt = Date.now();
   try {
     selectedDoctorId = window.localStorage.getItem(CONFIG.doctorStorageKey);
@@ -551,6 +556,141 @@
     return /^\d+$/.test(raw) ? Number(raw) : raw;
   }
 
+  function normalizePersonName(value) {
+    var text = String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!text) return '';
+    var drop = {
+      dr: 1, drs: 1, dra: 1, prof: 1, hj: 1, h: 1, haj: 1,
+      sp: 1, pk: 1, spk: 1, spd: 1, spkk: 1, mk: 1, mkes: 1,
+      mm: 1, msi: 1, ma: 1, ms: 1, phd: 1, finasim: 1, tht: 1, kl: 1
+    };
+    var parts = text.split(/\s+/);
+    var kept = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i] || drop[parts[i]]) continue;
+      kept.push(parts[i]);
+    }
+    return kept.length ? kept.join(' ') : text;
+  }
+
+  function levenshteinDistance(a, b) {
+    var s = String(a || ''), t = String(b || '');
+    if (s === t) return 0;
+    if (!s.length) return t.length;
+    if (!t.length) return s.length;
+    var prev = [];
+    var cur = [];
+    for (var j = 0; j <= t.length; j++) prev[j] = j;
+    for (var i = 1; i <= s.length; i++) {
+      cur[0] = i;
+      for (var k = 1; k <= t.length; k++) {
+        var cost = s.charAt(i - 1) === t.charAt(k - 1) ? 0 : 1;
+        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+      }
+      for (var m = 0; m <= t.length; m++) prev[m] = cur[m];
+    }
+    return prev[t.length];
+  }
+
+  function bigramDice(a, b) {
+    var s = String(a || '').replace(/\s+/g, ' ');
+    var t = String(b || '').replace(/\s+/g, ' ');
+    if (!s || !t) return 0;
+    if (s.length < 2) s = s + ' ';
+    if (t.length < 2) t = t + ' ';
+    var map = {};
+    var totalA = 0;
+    for (var i = 0; i < s.length - 1; i++) {
+      var g = s.substr(i, 2);
+      map[g] = (map[g] || 0) + 1;
+      totalA++;
+    }
+    var common = 0;
+    var totalB = 0;
+    for (var j = 0; j < t.length - 1; j++) {
+      var h = t.substr(j, 2);
+      totalB++;
+      if (map[h] > 0) { common++; map[h]--; }
+    }
+    return (totalA + totalB) > 0 ? (2 * common) / (totalA + totalB) : 0;
+  }
+
+  function tokenDice(a, b) {
+    var ta = String(a || '').split(/\s+/).filter(Boolean);
+    var tb = String(b || '').split(/\s+/).filter(Boolean);
+    if (!ta.length || !tb.length) return 0;
+    var map = {};
+    for (var i = 0; i < ta.length; i++) map[ta[i]] = (map[ta[i]] || 0) + 1;
+    var common = 0;
+    for (var j = 0; j < tb.length; j++) {
+      if (map[tb[j]] > 0) { common++; map[tb[j]]--; }
+    }
+    return (2 * common) / (ta.length + tb.length);
+  }
+
+  function textSimilarity(a, b) {
+    var x = normalizePersonName(a);
+    var y = normalizePersonName(b);
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+    if (x.indexOf(y) !== -1 || y.indexOf(x) !== -1) return 0.95;
+    var bigram = bigramDice(x, y);
+    var token = tokenDice(x, y);
+    var maxLen = Math.max(x.length, y.length);
+    var lev = maxLen > 0 ? 1 - (levenshteinDistance(x, y) / maxLen) : 0;
+    return 0.45 * bigram + 0.35 * token + 0.2 * lev;
+  }
+
+  function fetchAuthUser() {
+    if (authUserPromise) return authUserPromise;
+    var url = dc(CONFIG.authApi);
+    authUserPromise = getJson(url).then(function (j) {
+      var d = j && j.data ? j.data : null;
+      if (!d || !(d.NAME || d.NAMA)) return null;
+      return {
+        id: d.ID !== undefined && d.ID !== null ? String(d.ID) : '',
+        name: String(d.NAME || d.NAMA || '').trim(),
+        nip: String(d.NIP || '').trim()
+      };
+    }).catch(function () {
+      authUserPromise = null; // izinkan coba lagi nanti
+      return null;
+    });
+    return authUserPromise;
+  }
+
+  function autoSelectDoctorByAccount() {
+    if (!CONFIG.autoSelectDoctorByAccount) return;
+    if (!doctorList.length || doctorSelectionManual) return;
+    if (authAutoSelectInFlight) return;
+    authAutoSelectInFlight = true;
+    fetchAuthUser().then(function (account) {
+      authAutoSelectInFlight = false;
+      if (!account || !account.name || !doctorList.length || doctorSelectionManual) return;
+      var best = null;
+      var bestScore = -1;
+      for (var i = 0; i < doctorList.length; i++) {
+        var score = textSimilarity(account.name, doctorList[i].name);
+        if (score > bestScore) { bestScore = score; best = doctorList[i]; }
+      }
+      if (!best) return;
+      if (String(selectedDoctorId) === String(best.id)) return;
+      selectedDoctorId = best.id;
+      try { window.localStorage.setItem(CONFIG.doctorStorageKey, String(best.id)); } catch (e) { /* abaikan */ }
+      if (window.console && console.info) {
+        console.info('[SIMGOS Lab Label] dokter dipilih otomatis dari akun "' + account.name + '": ' +
+          best.name + ' (ID ' + best.id + ', skor ' + bestScore.toFixed(2) + ')');
+      }
+      try {
+        window.postMessage({
+          source: 'simgos-lab-label-page',
+          type: 'SET_ACTIVE_DOCTOR',
+          doctorId: String(best.id)
+        }, '*');
+      } catch (e) { /* abaikan */ }
+    });
+  }
+
   function applyDoctorsConfig(doctors, activeDoctor) {
     var list = [];
     var seen = {};
@@ -592,6 +732,7 @@
         (list.length ? list.length + ' dokter' : 'kosong') +
         (activeDoc ? '; aktif: ' + activeDoc.name + ' (ID ' + activeDoc.id + ')' : '; belum ada dokter aktif'));
     }
+    autoSelectDoctorByAccount();
   }
 
   function normalizeSelectedDoctor() {
@@ -670,6 +811,7 @@
       if (selNew) {
         selNew.addEventListener('change', function () {
           if (!selNew.value) return;
+          doctorSelectionManual = true;
           selectedDoctorId = normalizeDoctorId(selNew.value);
           try {
             window.localStorage.setItem(CONFIG.doctorStorageKey, String(selectedDoctorId));
