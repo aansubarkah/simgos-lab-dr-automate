@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "SIMGOS Lab Label",
+  "short_name": "Lab Label",
+  "version": "1.8.0",
+  "description": "Menandai kunjungan pasien di SIMGOS RS dengan label berwarna bila hasil laboratorium sudah tersedia, filter hasil lab lengkap, auto-isi CATATAN hasil lab, dan Dashboard untuk memilih dokter serta mengatur aturan parameter.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "SIMGOS Lab Label - Buka Dashboard",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://192.168.2.253/apps/SIMpel/*"
+      ],
+      "js": [
+        "src/rules-loader.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://192.168.2.253/apps/SIMpel/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "rules/lab-notes.csv"
+      ],
+      "matches": [
+        "http://192.168.2.253/*"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "http://192.168.2.253/*"
+  ]
+}

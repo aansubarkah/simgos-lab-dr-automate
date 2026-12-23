@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMGOS Lab Label - Dashboard</title>
+  <link rel="stylesheet" href="src/dashboard.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>SIMGOS Lab Label - Dashboard</h1>
+      <p class="subtitle">Pengaturan dokter dan aturan parameter CATATAN hasil laboratorium (disimpan lokal di browser ini).</p>
+    </div>
+    <span id="app-version" class="version"></span>
+  </header>
+
+  <main class="app-main">
+    <section class="card" id="doctor-section">
+      <div class="card-head">
+        <h2>Dokter</h2>
+        <span id="selected-doctor-pill" class="pill pill-muted">Belum dipilih</span>
+      </div>
+      <p class="hint">
+        Cari dokter dari API SIMRS (perlu sudah login di tab SIMRS), lalu <strong>tambahkan</strong> satu atau beberapa dokter
+        ke daftar tersimpan. Pilih <strong>1 dokter aktif</strong> untuk dipakai mengisi field <strong>DOKTER</strong> dan tanda tangan;
+        dokter aktif juga bisa diganti lewat dropdown di panel sidebar SIMRS.
+        Endpoint: <code>/webservice/general/dokter?QUERY=…&amp;RUANGAN=107060201&amp;STATUS=1&amp;JENIS=5&amp;PELAYANAN=1</code>
+      </p>
+
+      <div class="search-row">
+        <input id="doctor-search" type="search" placeholder="Cari nama dokter, mis. sura…" autocomplete="off">
+        <button id="doctor-fetch" class="btn btn-primary" type="button">Cari Dokter</button>
+      </div>
+      <div id="doctor-status" class="status" role="status"></div>
+      <div id="doctor-results" class="doctor-results" role="listbox" aria-label="Hasil pencarian dokter dari SIMRS"></div>
+
+      <div class="saved-box">
+        <div class="saved-head">
+          <div class="selected-label">Daftar Dokter Tersimpan (bisa lebih dari 1)</div>
+          <span id="saved-count" class="pill pill-muted">0 dokter</span>
+        </div>
+        <div id="saved-doctors" class="saved-list" role="radiogroup" aria-label="Daftar dokter tersimpan"></div>
+
+        <div class="selected-box">
+          <div>
+            <div class="selected-label">Dokter aktif (dipakai untuk SUBMIT &amp; auto-isi DOKTER)</div>
+            <div id="selected-doctor-name" class="selected-name">Belum ada dokter aktif.</div>
+          </div>
+          <div class="selected-actions">
+            <button id="doctor-save" class="btn btn-primary" type="button" disabled>Simpan Dokter</button>
+            <button id="doctor-clear" class="btn btn-ghost" type="button" disabled>Kosongkan Daftar</button>
+          </div>
+        </div>
+      </div>
+      <div id="doctor-save-status" class="status" role="status"></div>
+    </section>
+
+    <section class="card" id="rules-section">
+      <div class="card-head">
+        <h2>Aturan Parameter - <code>lab-notes.csv</code></h2>
+        <span id="rules-count" class="pill pill-muted">0 aturan aktif</span>
+      </div>
+      <p class="hint">
+        Edit aturan langsung di tabel: <code>pemeriksaan</code> | <code>parameter</code> | <code>notasi</code> | <code>nilai normal</code> | <code>catatan</code>.
+        Baris dengan <strong>Catatan</strong> kosong dianggap belum aktif (template). Nilai normal <code>0</code> berarti mengikuti rentang normal dari data hasil lab.
+        Perubahan tersimpan ke CSV lokal (<code>lab-notes.csv</code>) saat klik <strong>Simpan Aturan</strong>.
+      </p>
+
+      <div class="table-toolbar">
+        <label class="check-label">
+          <input id="rules-show-inactive" type="checkbox"> Tampilkan baris template (catatan kosong)
+        </label>
+        <input id="rules-filter" type="search" placeholder="Filter pemeriksaan / parameter / catatan…" autocomplete="off">
+      </div>
+
+      <div class="rules-table-wrap">
+        <table class="rules-table" aria-label="Tabel aturan parameter CATATAN">
+          <thead>
+            <tr>
+              <th>Pemeriksaan</th>
+              <th>Parameter</th>
+              <th class="col-notasi">Notasi</th>
+              <th class="col-normal">Nilai Normal</th>
+              <th>Catatan</th>
+              <th class="col-action"></th>
+            </tr>
+          </thead>
+          <tbody id="rules-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button id="rules-add" class="btn btn-primary" type="button">+ Tambah Baris</button>
+        <button id="rules-save" class="btn btn-primary" type="button">Simpan Aturan</button>
+        <button id="rules-default" class="btn" type="button">Reset ke Default</button>
+        <label class="btn btn-file" for="rules-import">Impor CSV
+          <input id="rules-import" type="file" accept=".csv,text/csv,text/plain" hidden>
+        </label>
+        <button id="rules-export" class="btn" type="button">Unduh CSV</button>
+      </div>
+      <div id="rules-status" class="status" role="status"></div>
+    </section>
+  </main>
+
+  <script src="src/dashboard.js"></script>
+</body>
+</html>

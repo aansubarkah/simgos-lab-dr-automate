@@ -1,0 +1,119 @@
+# ============================================================
+# ATURAN OTOMATIS CATATAN HASIL LAB - SIMGOS Lab Label
+# ============================================================
+# Delimiter: | (pipe)   Kolom: pemeriksaan|parameter|notasi|nilai normal|catatan
+#
+# notasi yang didukung:
+#   >   >=   <   <=   =   !=   di luar
+#
+# nilai normal:
+#   - angka (mis. 200)   -> ambang mutlak, dibandingkan langsung dengan HASIL
+#   - 0                   -> ikuti rentang normal dari DATA hasil lab
+#                            (kolom NILAI_NORMAL, mis. "<140" atau "4.5 - 6.5")
+#                            notasi >  / >= : di atas batas atas rentang data
+#                            notasi <  / <= : di bawah batas bawah rentang data
+#                            notasi di luar / != : di luar rentang (bawah atau atas)
+#   - rentang (mis. 4.5 - 6.5) -> dipakai langsung sebagai rentang acuan
+#
+# Baris komentar diawali # akan diabaikan.
+# Baris dengan kolom catatan KOSONG diabaikan (belum aktif) -> isi manual catatannya.
+# Nama pemeriksaan/parameter dicocokkan fleksibel (tidak peka huruf besar/kecil,
+# tanda baca, dan prefix seperti "PK - KM - ").
+# ============================================================
+pemeriksaan|parameter|notasi|nilai normal|catatan
+# --- Contoh aktif (sesuai permintaan): GDS > 200 -> Hiperglikemia ---
+Glukosa Darah Sewaktu (GDS)|Glukosa Darah Sewaktu|>=|200|Hiperglikemia
+Glukosa Darah Sewaktu (GDS)|Glukosa Darah Sewaktu|<|200|-
+Glukosa Darah Puasa (GDP)|Glukosa Darah Puasa|>=|126|Hiperglikemia
+Glukosa Darah Puasa (GDP)|Glukosa Darah Puasa|<|126|-
+
+# ============================================================
+# TEMPLATE - silakan isi kolom catatan (kolom terakhir) sesuai kebutuhan.
+# Catatan masih kosong = baris belum aktif.
+# ============================================================
+
+# --- Glukosa Darah Sewaktu (GDS) ---
+# Jika memakai nilai normal 0, rentang data "<140" tidak punya batas bawah,
+# jadi untuk GDS rendah gunakan ambang mutlak (mis. 70).
+Glukosa Darah Sewaktu (GDS)|Glukosa Darah Sewaktu|<|70|
+# Contoh lain (bisa ditambah manual):
+# Glukosa Darah Sewaktu (GDS)|Glukosa Darah Sewaktu|>|126|
+
+# --- HbA1c (rentang data mis. 4.5 - 6.5) ---
+HbA1c|HbA1c|>|0|
+HbA1c|HbA1c|<|0|
+
+# --- Darah Rutin (nilai normal 0 = ikut rentang normal di data) ---
+Darah Rutin|WBC|>|0| Leukositosis
+Darah Rutin|WBC|<|0| Leukopenia
+Darah Rutin|Neutrofil|>|0|
+Darah Rutin|Neutrofil|<|0|
+Darah Rutin|Limfosit|>|0|
+Darah Rutin|Limfosit|<|0|
+Darah Rutin|Monosit|>|0|
+Darah Rutin|Monosit|<|0|
+Darah Rutin|Eosinofil|>|0|
+Darah Rutin|Eosinofil|<|0|
+Darah Rutin|Basofil|>|0|
+Darah Rutin|Basofil|<|0|
+Darah Rutin|NEUT#|>|0|
+Darah Rutin|NEUT#|<|0|
+Darah Rutin|LYMP#|>|0|
+Darah Rutin|LYMP#|<|0|
+Darah Rutin|RBC|>|0|
+Darah Rutin|RBC|<|0|
+Darah Rutin|HB|>|0|
+Darah Rutin|HB|<|0|
+Darah Rutin|HCT|>|0|
+Darah Rutin|HCT|<|0|
+Darah Rutin|MCV|>|0|
+Darah Rutin|MCV|<|0|
+Darah Rutin|MCH|>|0|
+Darah Rutin|MCH|<|0|
+Darah Rutin|MCHC|>|0|
+Darah Rutin|MCHC|<|0|
+Darah Rutin|RDW-CV|>|0|
+Darah Rutin|RDW-CV|<|0|
+Darah Rutin|RDW-SD|>|0|
+Darah Rutin|RDW-SD|<|0|
+Darah Rutin|PLT|>|0|
+Darah Rutin|PLT|<|0|
+Darah Rutin|PCT|>|0|
+Darah Rutin|PCT|<|0|
+Darah Rutin|MPV|>|0|
+Darah Rutin|MPV|<|0|
+Darah Rutin|PDW|>|0|
+Darah Rutin|PDW|<|0|
+
+# --- Apusan Darah Tepi (ADT) ---
+Apusan Darah Tepi (ADT)|Eritrosit|>|0|
+Apusan Darah Tepi (ADT)|Eritrosit|<|0|
+Apusan Darah Tepi (ADT)|Leukosit|>|0|
+Apusan Darah Tepi (ADT)|Leukosit|<|0|
+Apusan Darah Tepi (ADT)|Trombosit|>|0|
+Apusan Darah Tepi (ADT)|Trombosit|<|0|
+
+# --- PT / INR / APTT ---
+PT/INR/APTT|PT|>|0|
+PT/INR/APTT|PT|<|0|
+PT/INR/APTT|INR|>|0|
+PT/INR/APTT|INR|<|0|
+PT/INR/APTT|APTT|>|0|
+PT/INR/APTT|APTT|<|0|
+
+# --- Tiroid: FT4 & TSH ---
+FT4|PK - IM FT4|>|0|
+FT4|PK - IM FT4|<|0|
+TSH|PK-IM TSH|>|0|
+TSH|PK-IM TSH|<|0|
+
+# --- Imunologi kualitatif (contoh perbandingan teks) ---
+HBsAg|HBsAg|=|Reaktif|
+Anti HCV|Anti HCV|=|Reaktif|
+
+# --- Contoh format lain (silakan copy/ubah) ---
+# <nama pemeriksaan>|<nama parameter>|>|0|Catatan bila di atas normal
+# <nama pemeriksaan>|<nama parameter>|<|0|Catatan bila di bawah normal
+# <nama pemeriksaan>|<nama parameter>|di luar|0|Catatan bila di luar rentang normal
+# <nama pemeriksaan>|<nama parameter>|>|200|Catatan bila hasil > 200
+# <nama pemeriksaan>|<nama parameter>|=|Positif|Catatan bila hasil Positif

@@ -1,0 +1,295 @@
+/* ============================================================
+ * SIMGOS Lab Label - stylesheet
+ * Didesain agar senada dengan label/badge bawaan SIMGOS (ExtJS).
+ * ============================================================ */
+
+.simgos-lab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  vertical-align: middle;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Semua hasil lab sudah ada */
+.simgos-lab-badge--ada {
+  color: #ffffff;
+  background-color: #16a34a;
+  border-color: #15803d;
+}
+
+/* Kunjungan lab dengan hasil sudah final */
+.simgos-lab-badge--final {
+  color: #ffffff;
+  background-color: #0d9488;
+  border-color: #0f766e;
+}
+
+/* Baru sebagian hasil lab yang sudah ada (KUNING) */
+.simgos-lab-badge--sebagian {
+  color: #713f12;
+  background-color: #facc15;
+  border-color: #ca8a04;
+}
+
+/* Belum ada hasil lab */
+.simgos-lab-badge--belum {
+  color: #6b7280;
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* Sedang memeriksa via AJAX */
+.simgos-lab-badge--loading {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* Gagal memeriksa */
+.simgos-lab-badge--error {
+  color: #b91c1c;
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  font-weight: 600;
+}
+
+/* Aksen garis kiri pada baris grid agar mudah dipindai */
+table.simgos-lab-row--ada > tbody > tr > td.x-grid-cell-first {
+  box-shadow: inset 4px 0 0 0 #16a34a;
+}
+
+table.simgos-lab-row--final > tbody > tr > td.x-grid-cell-first {
+  box-shadow: inset 4px 0 0 0 #0d9488;
+}
+
+table.simgos-lab-row--sebagian > tbody > tr > td.x-grid-cell-first {
+  box-shadow: inset 4px 0 0 0 #eab308;
+}
+
+table.simgos-lab-row--ada {
+  background-color: rgba(22, 163, 74, 0.045);
+}
+
+table.simgos-lab-row--final {
+  background-color: rgba(13, 148, 136, 0.05);
+}
+
+table.simgos-lab-row--sebagian {
+  background-color: rgba(234, 179, 8, 0.07);
+}
+
+/* Pill jumlah hasil lab di menu sidebar "Kunjungan Pasien" */
+.x-treelist-row {
+  position: relative;
+}
+
+.simgos-lab-menu-pill {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: inline-block;
+  margin: 0;
+  padding: 0.05rem 0.42rem;
+  border-radius: 0.7rem;
+  font-size: 0.68rem;
+  line-height: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #16a34a;
+  border: 1px solid #15803d;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* Pill sebagian (kuning) di menu sidebar */
+.simgos-lab-menu-pill--sebagian {
+  color: #713f12;
+  background-color: #facc15;
+  border-color: #ca8a04;
+}
+
+/* Baris kunjungan yang disembunyikan oleh filter "Hasil Lab Lengkap (Hijau)" */
+table.simgos-lab-row--filtered {
+  display: none !important;
+}
+
+/* Dropdown nama dokter di bawah menu sidebar "Kunjungan Pasien" */
+.simgos-lab-doctor-panel {
+  position: fixed;
+  z-index: 900;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  padding: 8px 8px 9px;
+  font-family: inherit;
+}
+
+.simgos-lab-doctor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.simgos-lab-doctor-title {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  color: #374151;
+  letter-spacing: 0.02em;
+}
+
+.simgos-lab-doctor-open {
+  border: 1px solid #15803d;
+  border-radius: 4px;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.simgos-lab-doctor-open:hover {
+  background-color: #15803d;
+}
+
+.simgos-lab-doctor-select {
+  display: block;
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 2px 4px;
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #111827;
+  cursor: pointer;
+}
+
+.simgos-lab-doctor-select:focus {
+  outline: 2px solid #3ea60a;
+  outline-offset: 1px;
+}
+
+/* Tombol hijau SUBMIT di atas textarea CATATAN */
+.simgos-lab-submit-btn {
+  display: block;
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #15803d;
+  border-radius: 5px;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.simgos-lab-submit-btn:hover {
+  background-color: #15803d;
+  border-color: #166534;
+}
+
+.simgos-lab-submit-btn:active {
+  background-color: #166534;
+  border-color: #14532d;
+}
+
+.simgos-lab-submit-btn:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 1px;
+}
+
+.simgos-lab-submit-btn:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+/* Overlay animasi braille di tengah layar saat proses SUBMIT berjalan */
+.simgos-lab-submit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.simgos-lab-submit-overlay[hidden] {
+  display: none !important;
+}
+
+.simgos-lab-submit-overlay-box {
+  min-width: 280px;
+  max-width: 440px;
+  padding: 26px 32px 24px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.simgos-lab-braille {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 700;
+  color: #0f766e;
+  margin-bottom: 14px;
+  letter-spacing: 2px;
+  user-select: none;
+}
+
+.simgos-lab-submit-overlay-title {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.simgos-lab-submit-overlay-step {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #475569;
+  word-break: break-word;
+}

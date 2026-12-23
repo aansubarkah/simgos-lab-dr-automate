@@ -1,0 +1,44 @@
+name: Build extension ZIP
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="manual-${GITHUB_RUN_NUMBER}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          OUT="simgos-lab-label-${TAG}.zip"
+          zip -r "$OUT" manifest.json dashboard.html icons rules src -x '*.git*' '*.DS_Store'
+          echo "ZIP_NAME=$OUT" >> "$GITHUB_ENV"
+
+      - name: Create Release and attach ZIP (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
+
+      - name: Upload ZIP artifact (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: simgos-lab-label-zip
+          path: ${{ env.ZIP_NAME }}
