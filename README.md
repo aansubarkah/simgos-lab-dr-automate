@@ -4,7 +4,7 @@ Ekstensi Chrome (Manifest V3) untuk **SIMGOS RS / SIMpel** yang memberi **label 
 
 ## Cara Memasang di Chrome (dari ZIP Release)
 
-1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.7`).
+1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.8`).
 2. Di bagian **Assets**, unduh file **`simgos-lab-label-vX.Y.Z.zip`**.
 3. Ekstrak ZIP ke folder permanen (mis. `D:\simgos-lab-label`). Pastikan file `manifest.json` ada langsung di dalam folder tersebut.
 4. Buka `chrome://extensions` di Chrome.
@@ -144,7 +144,7 @@ File default di repo (`rules/lab-notes.csv`) berisi contoh aktif GDS/GDP dan tem
 
 ## Distribusi & Template CSV
 
-- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.7 && git push origin v1.8.7`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
+- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.8 && git push origin v1.8.8`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
 - **Tanpa Releases:** di GitHub klik **Code → Download ZIP** (isi repo sumber), ekstrak foldernya, lalu **Load unpacked** ke folder hasil ekstrak (pastikan `manifest.json` ada di root folder).
 - **Distribusi internal rumah sakit:** bagikan file ZIP dari Releases lewat drive/SharePoint/WhatsApp; penerima ekstrak lalu **Load unpacked**. Untuk update, ganti isi folder dengan ZIP versi baru lalu klik **Reload (⟳)** di `chrome://extensions`.
 - **Chrome Web Store:** untuk distribusi luas dengan update otomatis, unggah ZIP yang sama ke Chrome Web Store Developer Dashboard (bisa diatur *unlisted* bila hanya untuk internal).
@@ -244,7 +244,7 @@ var CONFIG = {
 
 ```
 simgos-lab-label/
-├── manifest.json       # Manifest V3 (versi 1.8.7)
+├── manifest.json       # Manifest V3 (versi 1.8.8)
 ├── dashboard.html      # Halaman Dashboard (options page): pilih dokter & edit aturan
 ├── .github/workflows/
 │   └── release.yml     # Workflow build ZIP + GitHub Release saat tag v*
