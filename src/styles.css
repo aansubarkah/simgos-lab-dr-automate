@@ -239,6 +239,19 @@ table.simgos-lab-row--filtered {
   cursor: wait;
 }
 
+/* Tombol SUBMIT footer di sebelah kanan tombol Simpan (ukuran mengikuti toolbar) */
+.simgos-lab-submit-btn--footer {
+  height: 32px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 30px;
+}
+
+.simgos-lab-submit-btn--footer:disabled {
+  font-size: 10px;
+  padding: 0 2px;
+}
+
 /* Overlay animasi braille di tengah layar saat proses SUBMIT berjalan */
 .simgos-lab-submit-overlay {
   position: fixed;

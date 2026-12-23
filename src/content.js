@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.1' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.3' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
@@ -42,6 +42,7 @@
     autoFillCatatan: true,                // auto-isi textarea CATATAN saat klik Lihat pasien hijau
     autoFillCatatanLabel: 'CATATAN',      // nama textarea target auto-isi
     autoFillNoteSuffix: '\n\n',           // 2x newline di akhir tiap catatan (antar catatan = paragraf baru)
+    autoFillDefaultNote: '-',             // catatan default bila tidak ada aturan parameter yang cocok (CATATAN kosong)
     doctorStorageKey: 'simgosLabLabel.doctorId', // localStorage (legacy) ID dokter terakhir
     submitButtonLabel: 'SUBMIT',          // label tombol hijau di atas textarea CATATAN
     submitEmptyCatatan: '-'               // isi CATATAN bila kosong saat SUBMIT (CATATAN wajib diisi)
@@ -1234,9 +1235,66 @@
     });
   }
 
+  function bindSubmitButton(btnEl) {
+    if (!btnEl) return;
+    if (submitInProgress) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'MEMPROSES...';
+    }
+    if (btnEl.__simgosLabSubmitBound) return;
+    btnEl.__simgosLabSubmitBound = true;
+    btnEl.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      onSubmitClick();
+    });
+  }
+
   /**
-   * Sisipkan tombol hijau "SUBMIT" di atas textarea CATATAN pada form
-   * Catatan/Saran (layanan.laboratorium.hasil.Form).
+   * Tombol SUBMIT kedua di toolbar bawah form Catatan (di sebelah kanan
+   * tombol Simpan). Memicu onSubmitClick() yang sama dengan tombol atas.
+   */
+  function ensureFooterSubmitButton(form) {
+    var toolbar = null;
+    try { toolbar = form.down('toolbar'); } catch (e) { toolbar = null; }
+    if (!toolbar) return;
+    var tbDom = null;
+    try { tbDom = toolbar.getEl ? toolbar.getEl().dom : null; } catch (e) { tbDom = null; }
+    if (tbDom && tbDom.querySelector('.simgos-lab-submit-btn--footer')) return;
+    var simpan = null;
+    try {
+      var btns = toolbar.query('button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b && !b.isDestroyed && b.getText && String(b.getText()).trim() === 'Simpan') {
+          simpan = b;
+          break;
+        }
+      }
+    } catch (e) { simpan = null; }
+    var index = -1;
+    if (simpan) {
+      try { index = toolbar.items.indexOf(simpan); } catch (e) { index = -1; }
+    }
+    if (index < 0) {
+      try { index = toolbar.items.getCount() - 1; } catch (e) { index = -1; }
+    }
+    var box = toolbar.insert(index + 1, {
+      xtype: 'component',
+      itemId: 'simgosLabSubmitFooterBox',
+      bind: null,
+      width: 88,
+      margin: '0 0 0 4',
+      html: '<button type="button" class="simgos-lab-submit-btn simgos-lab-submit-btn--footer">' +
+        CONFIG.submitButtonLabel + '</button>'
+    });
+    var boxEl = box && box.getEl ? box.getEl().dom : null;
+    var btnEl = boxEl ? boxEl.querySelector('.simgos-lab-submit-btn--footer') : null;
+    bindSubmitButton(btnEl);
+  }
+
+  /**
+   * Sisipkan tombol hijau "SUBMIT" di atas textarea CATATAN dan tombol
+   * SUBMIT footer di sebelah kanan tombol Simpan pada form Catatan/Saran.
    */
   function ensureSubmitButton() {
     if (!hasExt()) return;
@@ -1263,26 +1321,19 @@
         formDom = null;
       }
       if (!formDom) continue;
-      if (formDom.querySelector('.simgos-lab-submit-btn')) continue; // sudah ada
-      var box = form.insert(0, {
-        xtype: 'component',
-        itemId: 'simgosLabSubmitBox',
-        bind: null, // jangan warisi default bind readOnly dari form (komponen ini tidak punya setReadOnly)
-        margin: '0 0 6 0',
-        html: '<button type="button" class="simgos-lab-submit-btn">' + CONFIG.submitButtonLabel + '</button>'
-      });
-      var boxEl = box && box.getEl ? box.getEl().dom : null;
-      var btnEl = boxEl ? boxEl.querySelector('.simgos-lab-submit-btn') : null;
-      if (btnEl) {
-        if (submitInProgress) {
-          btnEl.disabled = true;
-          btnEl.textContent = 'MEMPROSES...';
-        }
-        btnEl.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          onSubmitClick();
+      if (!formDom.querySelector('.simgos-lab-submit-btn:not(.simgos-lab-submit-btn--footer)')) {
+        var box = form.insert(0, {
+          xtype: 'component',
+          itemId: 'simgosLabSubmitBox',
+          bind: null, // jangan warisi default bind readOnly dari form (komponen ini tidak punya setReadOnly)
+          margin: '0 0 6 0',
+          html: '<button type="button" class="simgos-lab-submit-btn">' + CONFIG.submitButtonLabel + '</button>'
         });
+        var boxEl = box && box.getEl ? box.getEl().dom : null;
+        var btnEl = boxEl ? boxEl.querySelector('.simgos-lab-submit-btn') : null;
+        bindSubmitButton(btnEl);
       }
+      try { ensureFooterSubmitButton(form); } catch (e) { /* abaikan */ }
     }
   }
 
@@ -1705,9 +1756,14 @@
     }
     if (autoFill.error) { autoFill.applied = true; return; }
 
+    var existing = target.field.getValue ? String(target.field.getValue() || '') : '';
     var noteList = autoFill.notes || [];
+    var usedDefaultNote = false;
+    if (!noteList.length && existing.trim() === '' && CONFIG.autoFillDefaultNote) {
+      noteList = [CONFIG.autoFillDefaultNote];
+      usedDefaultNote = true;
+    }
     if (noteList.length) {
-      var existing = target.field.getValue ? String(target.field.getValue() || '') : '';
       var missing = [];
       for (var i = 0; i < noteList.length; i++) {
         if (noteList[i] && existing.indexOf(noteList[i]) === -1) missing.push(noteList[i]);
@@ -1721,7 +1777,10 @@
           : existing.replace(/\s+$/, '') + suffix + addition;
         target.field.setValue(newVal);
         if (target.record && target.record.set) target.record.set(CONFIG.autoFillCatatanLabel, newVal);
-        if (window.console && console.info) console.info('[SIMGOS Lab Label] CATATAN terisi otomatis: ' + missing.join(' | '));
+        if (window.console && console.info) {
+          console.info('[SIMGOS Lab Label] CATATAN terisi otomatis' +
+            (usedDefaultNote ? ' (default)' : '') + ': ' + missing.join(' | '));
+        }
       }
     }
     autoFill.applied = true;

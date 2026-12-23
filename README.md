@@ -4,7 +4,7 @@ Ekstensi Chrome (Manifest V3) untuk **SIMGOS RS / SIMpel** yang memberi **label 
 
 ## Cara Memasang di Chrome (dari ZIP Release)
 
-1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.1`).
+1. Buka halaman **Releases** repo GitHub ini, lalu pilih rilis terbaru (mis. `v1.8.3`).
 2. Di bagian **Assets**, unduh file **`simgos-lab-label-vX.Y.Z.zip`**.
 3. Ekstrak ZIP ke folder permanen (mis. `D:\simgos-lab-label`). Pastikan file `manifest.json` ada langsung di dalam folder tersebut.
 4. Buka `chrome://extensions` di Chrome.
@@ -59,13 +59,14 @@ Contoh: aturan `Glukosa Darah Sewaktu (GDS)|Glukosa Darah Sewaktu|>|200|Hipergli
 Catatan perilaku:
 
 - Auto-isi **hanya** berjalan untuk baris hijau (hasil lab lengkap). Klik **Lihat** pada baris kuning/abu-abu tidak mengisi apa pun.
+- **Default `-`**: jika tidak ada aturan parameter yang cocok/terpenuhi dan `CATATAN` masih kosong, ekstensi mengisi `CATATAN` dengan `-` (bisa diubah lewat `CONFIG.autoFillDefaultNote`). Jika ada aturan yang cocok (mis. GDS > 200 -> `Hiperglikemia`), catatan aturan itulah yang dipakai (meng-override default). Jika `CATATAN` sudah berisi teks, teks lama tidak ditimpa.
 - Setiap catatan diakhiri **dua baris baru (`\n\n`)** sehingga catatan lain tertulis di **paragraf baru**. Contoh: satu aturan → `Hiperglikemia\n\n`; tiga aturan → `A\n\nB\n\nC\n\n`.
 - Bila `CATATAN` sudah berisi teks, catatan hasil aturan **ditambahkan setelah dua baris baru** (tidak menimpa teks lama) dan tidak diduplikasi jika catatan yang sama sudah ada.
 - Nilai juga disinkronkan ke record form, sehingga tinggal klik **Simpan** seperti biasa (ekstensi tidak menyimpan otomatis ke database).
 
 ### Tombol **SUBMIT** di atas textarea CATATAN
 
-Pada form **Catatan / Saran** (`layanan.laboratorium.hasil.Form`) tepat di atas textarea `CATATAN` disisipkan tombol hijau **SUBMIT** (`.simgos-lab-submit-btn`, lebar penuh, tinggi 36px). Saat diklik, ekstensi menjalankan otomasi submit berurutan:
+Pada form **Catatan / Saran** (`layanan.laboratorium.hasil.Form`) disisipkan tombol hijau **SUBMIT** di dua tempat: (1) tepat di atas textarea `CATATAN` (`.simgos-lab-submit-btn`, lebar penuh, tinggi 36px), dan (2) di toolbar bawah form **di sebelah kanan tombol Simpan** (`.simgos-lab-submit-btn--footer`). Keduanya memicu otomasi SUBMIT yang sama (`onSubmitClick()`). Saat diklik, ekstensi menjalankan otomasi submit berurutan:
 
 1. Menerapkan dokter yang dipilih di **Dashboard** (panel Dokter di sidebar menampilkan dokter aktif) ke field **DOKTER** (jika `CATATAN` masih kosong, diisi `-` karena field wajib - bisa diubah via `CONFIG.submitEmptyCatatan`).
 2. Klik **Simpan** catatan (kanan bawah) → `PUT /webservice/layanan/catatanhasillab/<KUNJUNGAN>` body `{"CATATAN": "...", "DOKTER": <id>, "KUNJUNGAN": "<nomor>"}`.
@@ -141,7 +142,7 @@ File default di repo (`rules/lab-notes.csv`) berisi contoh aktif GDS/GDP dan tem
 
 ## Distribusi & Template CSV
 
-- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.1 && git push origin v1.8.1`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
+- **Download ZIP siap pasang:** buat tag rilis `vX.Y.Z` lalu push (`git tag v1.8.3 && git push origin v1.8.3`). Workflow `.github/workflows/release.yml` akan membuat `simgos-lab-label-vX.Y.Z.zip`, menaruhnya di **GitHub Releases**, dan zip itu bisa diunduh siapa pun yang punya akses ke repo (atau publik bila repo publik). Workflow juga bisa dijalankan manual dari tab **Actions → Build extension ZIP** (hasilnya berupa artifact).
 - **Tanpa Releases:** di GitHub klik **Code → Download ZIP** (isi repo sumber), ekstrak foldernya, lalu **Load unpacked** ke folder hasil ekstrak (pastikan `manifest.json` ada di root folder).
 - **Distribusi internal rumah sakit:** bagikan file ZIP dari Releases lewat drive/SharePoint/WhatsApp; penerima ekstrak lalu **Load unpacked**. Untuk update, ganti isi folder dengan ZIP versi baru lalu klik **Reload (⟳)** di `chrome://extensions`.
 - **Chrome Web Store:** untuk distribusi luas dengan update otomatis, unggah ZIP yang sama ke Chrome Web Store Developer Dashboard (bisa diatur *unlisted* bila hanya untuk internal).
@@ -241,7 +242,7 @@ var CONFIG = {
 
 ```
 simgos-lab-label/
-├── manifest.json       # Manifest V3 (versi 1.8.1)
+├── manifest.json       # Manifest V3 (versi 1.8.3)
 ├── dashboard.html      # Halaman Dashboard (options page): pilih dokter & edit aturan
 ├── .github/workflows/
 │   └── release.yml     # Workflow build ZIP + GitHub Release saat tag v*
