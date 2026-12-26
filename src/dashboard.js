@@ -18,8 +18,6 @@
   var STORAGE_DOCTOR = 'simgosLabLabel.selectedDoctor';
   var STORAGE_DOCTORS_CSV = 'simgosLabLabel.doctorsCsv';
   var STORAGE_DOCTOR_CACHE = 'simgosLabLabel.doctorsCache';
-  var DOCTOR_API = 'http://192.168.2.253/webservice/general/dokter';
-  var SIMRS_TAB_PATTERN = 'http://192.168.2.253/apps/SIMpel/*';
   var DEFAULT_RULES_URL = chrome.runtime.getURL('rules/lab-notes.csv');
   var NOTASI_OPTIONS = ['>', '>=', '<', '<=', '=', '!=', 'di luar'];
 
@@ -48,14 +46,6 @@
   }
 
   // ------------------------- Dokter -------------------------
-  function buildDoctorUrl(query) {
-    var url = DOCTOR_API + '?_dc=' + Date.now();
-    var q = String(query || '').trim();
-    if (q) url += '&QUERY=' + encodeURIComponent(q);
-    url += '&RUANGAN=107060201&STATUS=1&start=0&limit=200&JENIS=5&PELAYANAN=1&page=1';
-    return url;
-  }
-
   function normalizeDoctor(row) {
     if (!row) return null;
     if (row.id !== undefined && row.name !== undefined) {
@@ -288,63 +278,30 @@
     setStatus($('doctor-save-status'), (doc ? doc.name : 'Dokter') + ' dihapus dari daftar. Klik "Simpan Dokter" untuk menerapkan.');
   }
 
-  async function fetchDirect(url) {
-    var res = await fetch(url, {
-      method: 'GET',
-      credentials: 'include',
-      cache: 'no-store',
-      headers: {
-        'Accept': '*/*',
-        'X-Requested-With': 'XMLHttpRequest'
-      }
-    });
-    if (res.status === 401 || res.status === 403) {
-      throw new Error('Sesi login SIMRS tidak ditemukan (HTTP ' + res.status + '). Login dulu di SIMRS.');
-    }
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    var text = await res.text();
-    try {
-      var json = JSON.parse(text);
-      if (json && Array.isArray(json.data)) return json;
-      throw new Error((json && (json.detail || json.message)) || 'Respon dokter tidak valid');
-    } catch (e) {
-      if (e && e.message && /Respon dokter|HTTP|Sesi/.test(e.message)) throw e;
-      throw new Error('Respon bukan JSON (kemungkinan belum login SIMRS)');
-    }
-  }
-
-  async function fetchViaSimrsTab(query) {
-    if (!chrome.tabs || !chrome.tabs.query) throw new Error('Tabs API tidak tersedia');
-    var tabs = await chrome.tabs.query({ url: SIMRS_TAB_PATTERN });
-    if (!tabs || !tabs.length) {
-      throw new Error('Tidak ada tab SIMRS yang terbuka. Buka dan login SIMRS terlebih dahulu, lalu coba lagi.');
-    }
-    var lastErr = null;
-    for (var i = 0; i < tabs.length; i++) {
-      try {
-        var resp = await chrome.tabs.sendMessage(tabs[i].id, {
-          type: 'SIMGOS_FETCH_DOCTORS',
-          query: String(query || '').trim()
-        });
-        if (resp && resp.ok && resp.json && Array.isArray(resp.json.data)) return resp.json;
-        if (resp && resp.error) lastErr = new Error(resp.error);
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-    throw lastErr || new Error('Gagal mengambil data dokter dari tab SIMRS. Muat ulang/refresh tab SIMRS lalu coba lagi.');
-  }
-
+  /**
+   * Ambil daftar dokter lewat content script (rules-loader.js) di tab SIMRS.
+   * Alamat server tidak disimpan di repo dan URL tab tidak terbaca tanpa host
+   * permission, jadi pesan dikirim ke semua tab; hanya tab SIMRS yang menjawab.
+   */
   async function fetchDoctors(query) {
-    var url = buildDoctorUrl(query);
-    try {
-      return await fetchDirect(url);
-    } catch (directErr) {
-      try {
-        return await fetchViaSimrsTab(query);
-      } catch (tabErr) {
-        throw new Error((directErr && directErr.message) || (tabErr && tabErr.message) || 'Gagal mengambil data dokter');
+    var tabs = await chrome.tabs.query({});
+    var simrsError = null;
+    var requests = tabs.map(async function (tab) {
+      var resp = await chrome.tabs.sendMessage(tab.id, {
+        type: 'SIMGOS_FETCH_DOCTORS',
+        query: String(query || '').trim()
+      });
+      if (resp && resp.ok && resp.json && Array.isArray(resp.json.data)) return resp.json;
+      if (resp) {
+        var json = resp.json || {};
+        simrsError = new Error(resp.error || json.detail || json.message || 'Respon dokter tidak valid');
       }
+      throw new Error('Tab tidak menjawab');
+    });
+    try {
+      return await Promise.any(requests);
+    } catch (e) {
+      throw simrsError || new Error('Tidak ada tab SIMRS yang aktif. Buka dan login SIMRS (atau refresh tab SIMRS), lalu coba lagi.');
     }
   }
 

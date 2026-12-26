@@ -15,7 +15,7 @@
   'use strict';
 
   if (window.__SIMGOS_LAB_LABEL__) return;
-  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.8' };
+  window.__SIMGOS_LAB_LABEL__ = { version: '1.8.9' };
 
   // ------------------------- Konfigurasi -------------------------
   var CONFIG = {
@@ -1093,16 +1093,18 @@
   }
 
   /**
-   * Otomasi SUBMIT (langkah 1-9):
-   *  1. Terapkan dokter terpilih dari Dashboard ke field DOKTER.
+   * Otomasi SUBMIT (langkah 1-11):
+   *  1. Terapkan dokter aktif ke field DOKTER; isi CATATAN bila kosong.
    *  2. Klik Simpan catatan (kanan bawah).
    *  3. Klik Perbarui Data (kanan atas).
    *  4. Preview -> Format II (kiri bawah).
    *  5. Di jendela Preview Dokumen klik Tanda Tangan.
-   *  6. Pop-up konfirmasi -> Ya.
+   *  6. Pop-up konfirmasi -> Ya, lalu verifikasi tanda tangan di server.
    *  7. Tutup jendela preview.
-   *  8. Klik Final (kanan atas) / Final Kunjungan.
-   *  9. Pop-up konfirmasi -> Ya.
+   *  8. Klik Final di panel Hasil Laboratorium (dilewati bila tombol tidak ada).
+   *  9. Pop-up Final Hasil Laboratorium -> Ya.
+   * 10. Klik Final Kunjungan (kanan atas).
+   * 11. Pop-up Final Kunjungan -> Ya.
    */
   function onSubmitClick() {
     if (submitInProgress) return;
