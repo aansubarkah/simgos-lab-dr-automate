@@ -142,14 +142,25 @@
   /**
    * Jumlah parameter master untuk satu kode TINDAKAN lab
    * (mis. Darah Rutin = 20 parameter). Di-cache selamanya selama sesi.
+   * Judul/header bagian seperti 'Makroskopis' dan 'Sedimen' di Urine Rutin
+   * tidak dihitung sebagai parameter yang diharapkan hasilnya.
    */
+  function isHeaderParamRow(row) {
+    var name = String((row && row.PARAMETER) || '').trim().toLowerCase();
+    return name === 'makroskopis' || name === 'sedimen';
+  }
+
   function getParamCount(tindakan) {
     var key = String(tindakan);
     if (paramCountCache.has(key)) return paramCountCache.get(key);
     var url = dc(CONFIG.apiParamTindakan + '?TINDAKAN=' + encodeURIComponent(key) +
-      '&STATUS=1&page=1&start=0&limit=1');
+      '&STATUS=1&page=1&start=0&limit=100');
     var p = getJson(url).then(function (j) {
-      return Number((j && j.total) || 0);
+      var total = Number((j && j.total) || 0);
+      var rows = (j && Array.isArray(j.data)) ? j.data : [];
+      if (!rows.length) return total;
+      var headers = rows.filter(isHeaderParamRow).length;
+      return Math.max(0, total - headers);
     });
     paramCountCache.set(key, p);
     p.catch(function () {
