@@ -44,8 +44,8 @@ HbA1c|HbA1c|>|0|
 HbA1c|HbA1c|<|0|
 
 # --- Darah Rutin (nilai normal 0 = ikut rentang normal di data) ---
-Darah Rutin|WBC|>|0| Leukositosis
-Darah Rutin|WBC|<|0| Leukopenia
+# Darah Rutin|WBC|>|0| Leukositosis
+# Darah Rutin|WBC|<|0| Leukopenia
 Darah Rutin|Neutrofil|>|0|
 Darah Rutin|Neutrofil|<|0|
 Darah Rutin|Limfosit|>|0|
